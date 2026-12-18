@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Organizer · ETPL Secret Santa</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pine:#0f3d2e;--card:#17332e;--gold:#e3c27a;--berry:#c8102e;--ink:#eef3ef;--mute:#b9c9c2;--line:rgba(227,194,122,.3)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b1f18;color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:40px 20px 80px}
+h1{font:700 clamp(30px,4vw,42px)/1.1 "Playfair Display",Georgia,serif;margin:0 0 6px}
+h1 em{color:var(--gold)}
+h2{font:700 24px/1.2 "Playfair Display",Georgia,serif;margin:0 0 10px;color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:24px}
+p{color:var(--mute);margin:6px 0 14px}
+textarea{width:100%;min-height:240px;padding:14px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:#fff;font:15px/1.5 Manrope,sans-serif}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;padding:0 18px;font-weight:700}
+.btn{background:linear-gradient(180deg,#e9cd86,#c9a25a);color:#2a1d07;border:0}
+.ghost{background:transparent;color:var(--gold);border:1px solid var(--line)}
+.danger{background:transparent;color:#ff8a8a;border:1px solid rgba(255,138,138,.4)}
+.msg{min-height:24px;font-weight:600;margin-top:10px}.err{color:#ff8a8a}
+.warn{background:#3a3016;color:#f3e6c4;border-radius:10px;padding:12px 14px}
+.scroll{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600}
+code{background:rgba(0,0,0,.3);padding:2px 6px;border-radius:6px}
+.mini{min-height:34px;padding:0 10px;font-size:14px}
+.stat{font-size:40px;font-weight:700;color:var(--gold);line-height:1}
+.hidden{display:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ETPL <em>Secret Santa</em> · organizer</h1>
+  <p>Make the draw, hand out logins and see who has checked. The pairs are never shown here.</p>
+
+  <section class="card" id="statusCard">
+    <h2>Status</h2>
+    <div id="status"><p>Loading…</p></div>
+  </section>
+
+  <section class="card">
+    <h2 id="drawTitle">Make the draw</h2>
+    <p>Paste the participant list, one person per line: <i>Name</i>, then a serial number or a work email (or both). If a line has an email, it becomes that person's login ID; otherwise the ID is first name + serial number.</p>
+    <textarea id="names" placeholder="Priya Sharma	1	priya.sharma@company.com&#10;Rahul Verma	2&#10;Anita Rao	3"></textarea>
+    <div class="row"><button class="btn" id="make" type="button">Shuffle &amp; issue logins</button></div>
+    <div class="row hidden" id="confirm"><span class="warn">A draw is already live. Replacing it cancels every login already sent.</span><button class="danger" id="makeYes" type="button">Replace it</button><button class="ghost" id="makeNo" type="button">Cancel</button></div>
+    <div class="msg" id="amsg"></div>
+  </section>
+
+  <section class="card hidden" id="credCard">
+    <h2>Logins — shown only once</h2>
+    <p class="warn"><b>Copy these now.</b> Passwords are not stored anywhere, so they can't be shown again after you leave this page. Send each person only their own login, privately.</p>
+    <div class="row"><button class="btn" id="copyAll" type="button">Copy all logins</button></div>
+    <div class="scroll"><table><thead><tr><th>S.No</th><th>Name</th><th>Login ID</th><th>Password</th><th></th></tr></thead><tbody id="credRows"></tbody></table></div>
+  </section>
+</div>
+<script src="organizer.js" defer></script>
+</body>
+</html>
