@@ -9,9 +9,10 @@
   async function status() {
     try {
       const s = await api('/api/admin/status');
-      if (!s.live) { $('status').innerHTML = '<p>No draw yet.</p>'; $('drawTitle').textContent = 'Make the draw'; return; }
+      const vol = s.persistent ? '' : '<p class="warn"><b>No storage volume is attached.</b> The draw will be wiped every time Railway redeploys, and everyone\'s logins will stop working. In Railway, attach a volume to this service (any mount path), wait for the redeploy, then make the draw.</p>';
+      if (!s.live) { $('status').innerHTML = vol + '<p>No draw yet.</p>'; $('drawTitle').textContent = 'Make the draw'; return; }
       $('drawTitle').textContent = 'Make a new draw';
-      $('status').innerHTML = `<div class="row"><div><div class="stat">${s.checked} / ${s.count}</div><p>people have checked · draw made ${esc(new Date(s.createdAt).toLocaleString())}</p></div><button class="ghost" id="refresh" type="button">Refresh</button></div>
+      $('status').innerHTML = vol + `<div class="row"><div><div class="stat">${s.checked} / ${s.count}</div><p>people have checked · draw made ${esc(new Date(s.createdAt).toLocaleString())}</p></div><button class="ghost" id="refresh" type="button">Refresh</button></div>
         <div class="scroll"><table><thead><tr><th>Login ID</th><th>Checked</th><th></th></tr></thead><tbody>${s.list.map(x => `<tr><td><code>${esc(x.id)}</code></td><td>${x.checkedAt ? esc(new Date(x.checkedAt).toLocaleString()) : '—'}</td><td>${x.checkedAt ? `<button class="ghost mini" data-reopen="${esc(x.id)}" type="button">Reset network lock</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
     } catch (e) { $('status').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   }
