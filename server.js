@@ -6,7 +6,9 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
-const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+// Railway sets RAILWAY_VOLUME_MOUNT_PATH when a volume is attached; prefer it so the draw survives redeploys.
+const DATA_DIR = process.env.RAILWAY_VOLUME_MOUNT_PATH || process.env.DATA_DIR || path.join(__dirname, 'data');
+const PERSISTENT = !!process.env.RAILWAY_VOLUME_MOUNT_PATH || !process.env.RAILWAY_ENVIRONMENT;
 const DATA_FILE = path.join(DATA_DIR, 'draw.json');
 const MAX_FAILS_PER_LOGIN = 5;      // wrong passwords before a login is locked
 const MAX_FAILS_PER_IP = 20;        // wrong passwords from one IP before it is locked
@@ -18,6 +20,7 @@ if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 10) {
   console.warn('WARNING: set ADMIN_PASSWORD (10+ characters) to enable the organizer page.');
 }
 fs.mkdirSync(DATA_DIR, { recursive: true });
+console.log(`Saving draw in ${DATA_DIR}` + (PERSISTENT ? '' : ' — WARNING: no Railway volume attached, the draw will be lost on every redeploy'));
 
 // ---------- storage (one small JSON file, written atomically) ----------
 function load() {
@@ -142,9 +145,9 @@ app.post('/api/reveal', (req, res) => {
 
 // ----- organizer API -----
 app.get('/api/admin/status', admin, (req, res) => {
-  if (!draw) return res.json({ live: false });
+  if (!draw) return res.json({ live: false, persistent: PERSISTENT });
   const list = Object.values(draw.entries).map(e => ({ id: e.id, checkedAt: e.checkedAt || null })).sort((a, b) => a.id.localeCompare(b.id));
-  res.json({ live: true, count: list.length, createdAt: draw.createdAt, checked: list.filter(x => x.checkedAt).length, list });
+  res.json({ live: true, persistent: PERSISTENT, count: list.length, createdAt: draw.createdAt, checked: list.filter(x => x.checkedAt).length, list });
 });
 
 app.post('/api/admin/draw', admin, (req, res) => {
