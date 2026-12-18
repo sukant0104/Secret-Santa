@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETPL Secret Santa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--pine:#0f3d2e;--pine2:#15503c;--berry:#c8102e;--gold:#f2c14e;--snow:#fbf8f2;--bg:light-dark(#fbf8f2,#0b1f18);--ink:light-dark(#1b2420,#eef3ef);--card:light-dark(#fff,#13302a);--line:light-dark(#e3ddd0,#24463c);--mute:light-dark(#5b665f,#a9bab1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1.05;margin:0;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:linear-gradient(90deg,rgba(9,38,28,.95) 0%,rgba(9,38,28,.82) 38%,rgba(9,38,28,.25) 70%,rgba(9,38,28,.55) 100%),url(gifts.jpg) center/cover no-repeat,var(--pine);color:var(--snow);overflow:hidden;padding:64px 0 80px;min-height:min(92vh,760px);display:flex;align-items:center}
+.hero>.wrap{width:100%}
+.credit{position:absolute;right:12px;bottom:8px;font-size:13px;color:rgba(255,255,255,.7)}
+.snow{position:absolute;inset:0;pointer-events:none}
+.flake{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0)}}
+.hgrid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(44px,7vw,84px);color:#fff}
+.hero h1 span{display:block;font-size:max(18px,.3em);font-family:Manrope,sans-serif;font-weight:600;color:#e3c27a;margin-bottom:14px;letter-spacing:0}
+.hero h1 em{font-style:italic;font-weight:600;color:#e3c27a}
+.lead{font-size:18px;max-width:56ch;margin:20px 0 0;color:#e4efe9}
+.wish{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.wish b{border:1px solid rgba(227,194,122,.45);color:#f3e6c4;padding:6px 14px;border-radius:999px;font-weight:500;font-size:14px}
+.stage{--c:#17332e;background:linear-gradient(180deg,#112723 0%,#1d3c36 52%,#17332e 100%);color:#eef3ef;border:1px solid rgba(227,194,122,.35);border-radius:20px;padding:0 28px 26px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);text-align:center;overflow:hidden}
+.pic{position:relative;margin:0 -28px -6px;aspect-ratio:4/3;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 98%);mask-image:linear-gradient(180deg,#000 70%,transparent 98%)}
+.pic img{position:absolute;left:0;top:-10%;width:100%;height:auto;transition:opacity .9s ease,transform 1.2s ease;-webkit-mask-image:radial-gradient(75% 80% at 50% 45%,#000 60%,transparent 100%);mask-image:radial-gradient(75% 80% at 50% 45%,#000 60%,transparent 100%)}
+.pic .opened{opacity:0;transform:scale(.97)}
+.open .pic .closed{opacity:0;transform:scale(1.03)}
+.open .pic .opened{opacity:1;transform:scale(1.03)}
+.stage h2{font-size:clamp(26px,3vw,32px);color:#fff;margin-top:-4px}
+.stage p{margin:8px 0 18px;color:#b9c9c2}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px}
+@media(max-width:560px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.grid2 input,.row input{flex:1 1 200px;font-size:16px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:50px}
+.stage .grid2 input{background:rgba(0,0,0,.28);border-color:rgba(227,194,122,.3);color:#fff}
+.stage .grid2 input::placeholder{color:#8fa39b}
+.stage .grid2 input:focus{border-color:#e3c27a;outline:none;box-shadow:0 0 0 3px rgba(227,194,122,.25)}
+.btn{background:var(--berry);color:#fff;border:0;border-radius:10px;padding:0 24px;min-height:50px;font-weight:700;font-size:16px}
+.btn:hover{background:#a50d26}
+.stage .btn{background:linear-gradient(180deg,#e9cd86,#c9a25a);color:#2a1d07}
+.stage .btn:hover{background:linear-gradient(180deg,#f1d995,#d1ab63)}
+.btn:disabled{opacity:.6;cursor:wait}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.ghost:hover{background:var(--line)}
+.stage .ghost{background:transparent;color:#e3c27a;border:1px solid rgba(227,194,122,.45)}
+.stage .ghost:hover{background:rgba(227,194,122,.12)}
+.msg{min-height:24px;margin-top:14px;font-weight:600}
+.stage .msg{color:#d7e3dd}
+.msg.err,.stage .msg.err{color:#ff8a8a}
+.reveal{display:none;animation:pop .8s ease .3s both}
+.open .reveal{display:block}.open .ask{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.tag{margin:0 auto;max-width:400px;border:1px solid rgba(227,194,122,.5);border-radius:14px;padding:18px 20px;background:rgba(0,0,0,.22);outline:1px solid rgba(227,194,122,.18);outline-offset:4px}
+.tag small{display:block;color:#b9c9c2;font-weight:500}
+.child{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(30px,4.4vw,42px);color:#f0d38c;line-height:1.15;margin:6px 0;overflow-wrap:anywhere}
+.hush{font-size:14px;color:#b9c9c2;margin:14px 0}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}.hero{padding:40px 0 56px;background:linear-gradient(180deg,rgba(9,38,28,.9),rgba(9,38,28,.7) 50%,rgba(9,38,28,.9)),url(gifts.jpg) center/cover no-repeat,var(--pine)}}
+</style>
+<header class="hero">
+  <div class="snow" id="snow"></div>
+  <div class="wrap hgrid">
+    <div>
+      <h1><span>Emmvee Technologies presents</span>ETPL <em>Secret Santa</em></h1>
+      <p class="lead">The season of twinkling lights, warm chai and year-end wins is here. Before we ring in the New Year together, let's surprise each other with a little holiday magic. Every one of us is someone's Secret Santa, and every one of us has a Secret Child waiting for a gift.</p>
+      <div class="wish"><b>Merry Christmas</b><b>Happy New Year 2027</b><b>Shh… it's a secret</b></div>
+    </div>
+
+    <div class="stage" id="stage" aria-live="polite">
+      <div class="pic" aria-hidden="true">
+        <img class="closed" src="box-closed.jpg" alt="">
+        <img class="opened" src="box-open.jpg" alt="">
+      </div>
+
+      <form class="ask" id="ask" autocomplete="off">
+        <h2>Who's your Secret Child?</h2>
+        <p>Log in with the ID and password your organizer sent you.</p>
+        <div class="grid2">
+          <label for="lid" style="position:absolute;left:-9999px">Login ID</label>
+          <input id="lid" name="lid" placeholder="Login ID" autocapitalize="none" spellcheck="false" required>
+          <label for="lpw" style="position:absolute;left:-9999px">Password</label>
+          <input id="lpw" name="password" type="password" placeholder="Password" autocomplete="off" required>
+          <button class="btn" id="go" type="submit">Unwrap</button>
+        </div>
+        <div class="msg" id="msg">Getting the sleigh ready…</div>
+      </form>
+
+      <div class="reveal" id="reveal">
+        <div class="tag">
+          <small id="hi">Ho ho ho!</small>
+          <small>Your Secret Child is</small>
+          <div class="child" id="child"></div>
+          <small>Find them a gift that makes them smile</small>
+        </div>
+        <p class="hush"><b>This is shown only once.</b> Note the name down and keep it to yourself until gift day.</p>
+        <button class="btn ghost" id="hide" type="button">I've noted it</button>
+      </div>
+    </div>
+  </div>
+  <span class="credit">Artwork made with Google Flow</span>
+</header>
+
+<style>
+.how{padding:64px 0 24px}
+.how h2,.rules h2{font-size:clamp(32px,4.4vw,46px);color:var(--pine);margin-bottom:28px}
+:root[data-theme=dark] .how h2,:root[data-theme=dark] .rules h2{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .how h2,:root:not([data-theme=light]) .rules h2{color:var(--gold)}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--berry);color:#fff;font-weight:800;font-size:20px;margin-bottom:14px}
+.steps h3{margin:0 0 6px;font-size:19px}
+.steps p{margin:0;color:var(--mute)}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="how">
+  <div class="wrap">
+    <h2>How to find your Secret Child</h2>
+    <ol class="steps">
+      <li><h3>Log in</h3><p>Enter the login ID and password your organizer sent you privately. Your password is the only key to your match, so don't share it.</p></li>
+      <li><h3>Unwrap the gift</h3><p>Press Unwrap and the box opens to show the colleague you'll be gifting. Each login works only once, so note the name down when it appears.</p></li>
+      <li><h3>Plan the surprise</h3><p>Pick a thoughtful gift, wrap it with a tag that says "From your Secret Santa", and keep the secret until the exchange.</p></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.rules{padding:40px 0 64px}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+.rules ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.rules li{padding-left:34px;position:relative;font-size:17px}
+.rules li::before{content:"✦";position:absolute;left:4px;color:var(--berry);font-size:18px}
+.lock{background:var(--pine);color:#e4efe9;border-radius:18px;padding:24px}
+.lock h3{margin:0 0 8px;color:var(--gold);font-size:19px}
+.lock p{margin:0}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="rules">
+  <div class="wrap rgrid">
+    <div>
+      <h2>Santa's little rules</h2>
+      <ul>
+        <li>Keep your Secret Child's name to yourself — no hints, no peeking at others' screens.</li>
+        <li>Choose something they'll genuinely enjoy: a hobby, a favourite snack, something for their desk.</li>
+        <li>Label the gift with your Secret Child's name, never your own.</li>
+        <li>Bring your wrapped gift on exchange day and enjoy the guessing game.</li>
+      </ul>
+    </div>
+    <div class="lock">
+      <h3>Nobody knows the pairs — not even the organizer</h3>
+      <p>Names are shuffled by the computer into one big gift chain, so no one draws themselves and no two people simply swap. Each match is locked with that person's own password before it's saved, and the full list of pairs is never shown to anyone.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{background:var(--berry);color:#fff;padding:36px 0;text-align:center}
+footer h2{font-size:clamp(28px,4vw,40px)}
+footer p{margin:8px 0 0;opacity:.9}
+.org{margin-top:18px;background:none;border:0;color:#fff;text-decoration:underline;min-height:44px;opacity:.85}
+.admin{display:none;background:var(--card);color:var(--ink);border-top:4px solid var(--gold);padding:40px 0}
+.admin.on{display:block}
+.admin h2{font-size:32px;color:var(--berry);margin-bottom:8px}
+.admin textarea{width:100%;min-height:220px;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.admin .row{margin-top:14px}
+.confirm{display:none;margin-top:14px;padding:16px;border-radius:12px;background:light-dark(#fdeaea,#3a1a1f)}
+.confirm.on{display:block}
+.warn{padding:14px 16px;border-radius:12px;background:light-dark(#fff4d6,#3a3016);margin:18px 0 0}
+.scroll{overflow-x:auto;margin-top:14px}
+.ct{border-collapse:collapse;width:100%;font-size:15px}
+.ct th,.ct td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ct code{font-size:15px;background:var(--bg);padding:2px 6px;border-radius:6px}
+.mini{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;font-weight:600}
+</style>
+<footer>
+  <div class="wrap">
+    <h2>Wishing you a joyful Christmas &amp; a sparkling New Year</h2>
+    <p>From all of us at ETPL — here's to brighter days ahead in 2027.</p>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>
