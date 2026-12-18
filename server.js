@@ -125,7 +125,11 @@ app.post('/api/reveal', (req, res) => {
     if (entry) fail('id|' + h, MAX_FAILS_PER_LOGIN);
     return res.status(401).json({ error: 'Login ID or password is incorrect.' });
   }
-  if (entry.checkedAt) return res.status(409).json({ error: 'This login has already been used to check. If that wasn\u2019t you, please tell the organizer.' });
+  if (entry.checkedAt) {
+    // A login stays tied to the network (IP) it was first used from: same IP may view again, others are refused.
+    if (entry.ip === ipHash(ip)) { entry.lastSeenAt = Date.now(); save(draw); return res.json({ me: data.me, child: data.child, again: true }); }
+    return res.status(409).json({ error: 'This login was already used from a different network. If that wasn\u2019t you, please tell the organizer.' });
+  }
   if (MAX_CHECKS_PER_IP > 0) {
     const n = Object.values(draw.entries).filter(e => e.ip === ipHash(ip)).length;
     if (n >= MAX_CHECKS_PER_IP) return res.status(429).json({ error: 'This network has already been used to check. Please use your own connection.' });
@@ -170,7 +174,7 @@ app.post('/api/admin/reopen', admin, (req, res) => {
   if (!draw) return res.status(400).json({ error: 'No draw.' });
   const e = Object.values(draw.entries).find(x => x.id === normId(req.body && req.body.id));
   if (!e) return res.status(404).json({ error: 'Login not found.' });
-  delete e.checkedAt; delete e.ip; save(draw);
+  delete e.checkedAt; delete e.ip; delete e.lastSeenAt; save(draw);
   fails.delete('id|' + idHash(e.id, draw.salt));
   res.json({ ok: true });
 });
