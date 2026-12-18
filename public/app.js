@@ -31,5 +31,6 @@
     } catch (err) { setMsg(err.message, true); }
     finally { go.disabled = false; }
   });
-  $('hide').addEventListener('click', () => { stage.classList.remove('open'); $('child').textContent = ''; $('lid').value = ''; setMsg('Name hidden. Keep the secret!'); });
+  $('child').addEventListener('click', e => e.currentTarget.classList.toggle('show'));
+  $('hide').addEventListener('click', () => { $('child').classList.remove('show'); stage.classList.remove('open'); $('child').textContent = ''; $('lid').value = ''; setMsg('Name hidden. Keep the secret!'); });
 })();
