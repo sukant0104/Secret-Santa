@@ -31,5 +31,5 @@
     } catch (err) { setMsg(err.message, true); }
     finally { go.disabled = false; }
   });
-  $('hide').addEventListener('click', () => { stage.classList.remove('open'); $('child').textContent = ''; $('lid').value = ''; setMsg('Your one check is used. Keep the secret!'); });
+  $('hide').addEventListener('click', () => { stage.classList.remove('open'); $('child').textContent = ''; $('lid').value = ''; setMsg('Name hidden. Keep the secret!'); });
 })();

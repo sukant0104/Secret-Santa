@@ -12,7 +12,7 @@
       if (!s.live) { $('status').innerHTML = '<p>No draw yet.</p>'; $('drawTitle').textContent = 'Make the draw'; return; }
       $('drawTitle').textContent = 'Make a new draw';
       $('status').innerHTML = `<div class="row"><div><div class="stat">${s.checked} / ${s.count}</div><p>people have checked · draw made ${esc(new Date(s.createdAt).toLocaleString())}</p></div><button class="ghost" id="refresh" type="button">Refresh</button></div>
-        <div class="scroll"><table><thead><tr><th>Login ID</th><th>Checked</th><th></th></tr></thead><tbody>${s.list.map(x => `<tr><td><code>${esc(x.id)}</code></td><td>${x.checkedAt ? esc(new Date(x.checkedAt).toLocaleString()) : '—'}</td><td>${x.checkedAt ? `<button class="ghost mini" data-reopen="${esc(x.id)}" type="button">Allow one more check</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+        <div class="scroll"><table><thead><tr><th>Login ID</th><th>Checked</th><th></th></tr></thead><tbody>${s.list.map(x => `<tr><td><code>${esc(x.id)}</code></td><td>${x.checkedAt ? esc(new Date(x.checkedAt).toLocaleString()) : '—'}</td><td>${x.checkedAt ? `<button class="ghost mini" data-reopen="${esc(x.id)}" type="button">Reset network lock</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
     } catch (e) { $('status').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   }
   $('status').addEventListener('click', async e => {
@@ -39,7 +39,7 @@
   $('makeYes').addEventListener('click', () => make(true));
   $('makeNo').addEventListener('click', () => $('confirm').classList.add('hidden'));
 
-  const text = c => `Hi ${c.name}! Your ETPL Secret Santa login\nLogin ID: ${c.id}\nPassword: ${c.pw}\nOpen ${location.origin} and enter these to see your Secret Child. You can check only once, so note the name down!`;
+  const text = c => `Hi ${c.name}! Your ETPL Secret Santa login\nLogin ID: ${c.id}\nPassword: ${c.pw}\nOpen ${location.origin} and enter these to see your Secret Child. You can check again later from the same network.`;
   $('credRows').addEventListener('click', async e => {
     const b = e.target.closest('button[data-i]'); if (!b) return;
     try { await navigator.clipboard.writeText(text(creds[+b.dataset.i])); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Copy failed'; }
